@@ -1,0 +1,235 @@
+{
+  "comment": "AI API providers for light work, in failover priority order. OpenAI entries assume a ChatGPT Pro API-credit grant and/or a data-sharing project; the rest are verified free tiers (checked 2026-12-12). Keys live in ~/.free-ai.env (chmod 600), never in this file.",
+  "excluded": [
+    {
+      "name": "Cerebras",
+      "reason": "No permanent free tier; $5 / 30-day trial, payment method required (official FAQ)."
+    },
+    {
+      "name": "GitHub Models",
+      "reason": "Retired 2026-07-30 (official docs)."
+    },
+    {
+      "name": "Mistral",
+      "reason": "API is pay-as-you-go; free plan is chat product only, card required for API."
+    },
+    {
+      "name": "Nous Portal",
+      "reason": "Card required even on $0 plan."
+    },
+    {
+      "name": "BlockRun / Logfare / Merkium / other obscure gateways",
+      "reason": "Unverified operators; sending prompts/keys means trusting them. Excluded by policy."
+    },
+    {
+      "name": "China phone-verification providers (ModelScope, SiliconFlow, Zhipu CN, iFlytek, SenseNova)",
+      "reason": "Phone verification + data jurisdiction; not worth it while Groq/Cloudflare/Google cover the need."
+    }
+  ],
+  "providers": [
+    {
+      "api_key_env": "OPENAI_API_KEY",
+      "base_url": "https://api.openai.com/v1",
+      "data_note": "API inputs/outputs are not used for training by default. Keep data sharing, if you enable it, on a separate dedicated project (see openai-shared).",
+      "enabled": true,
+      "id": "openai",
+      "limits": "Optional: if your ChatGPT Pro plan includes API credits, point this at that organization's project key to spend expiring credits first. Credits do not cover Codex. Without a payment method / auto-recharge, requests simply fail once credits are exhausted and routing falls through to the free tiers.",
+      "max_tokens_field": "max_completion_tokens",
+      "min_completion_tokens": 4096,
+      "models": [
+        {
+          "id": "gpt-6.1-terra",
+          "note": "main; $1/$5 per 1M tokens in/out"
+        },
+        {
+          "id": "gpt-6.2-sol",
+          "note": "higher quality; $2/$10 per 1M tokens"
+        },
+        {
+          "id": "gpt-6-luna",
+          "note": "light/cheap; $0.10/$0.50 per 1M tokens"
+        }
+      ],
+      "name": "OpenAI (ChatGPT Pro API credits)",
+      "omit_temperature": true,
+      "priority": 1,
+      "signup_url": "https://platform.openai.com/api-keys",
+      "source_url": "https://help.openai.com/ja-jp/articles/20001626",
+      "verified": "2026-12-25"
+    },
+    {
+      "api_key_env": "OPENAI_SHARED_API_KEY",
+      "base_url": "https://api.openai.com/v1",
+      "data_note": "DATA SHARED: use a dedicated project with 'Share inputs and outputs' enabled. OpenAI may use inputs/outputs for model improvement. Never send secrets, personal data, or non-public project content through this route.",
+      "enabled": true,
+      "id": "openai-shared",
+      "limits": "Complimentary daily tokens for shared traffic (eligibility varies by organization): large group (gpt-5.4/5.2/5.1/5/4.1/4o/o1/o3) 1M tokens/day, small group (gpt-5.4-mini/nano etc.) 10M tokens/day, reset 00:00 UTC. A request that would exceed the quota is billed in full at normal rates (billed to your account). Fine-tuned/evals/tool use excluded. Program ends with 30 days notice.",
+      "manual_only": true,
+      "max_tokens_field": "max_completion_tokens",
+      "min_completion_tokens": 4096,
+      "models": [
+        {
+          "id": "gpt-5.4-mini",
+          "note": "default light; small group 10M tokens/day free"
+        },
+        {
+          "id": "gpt-5.4-nano",
+          "note": "small group 10M tokens/day free"
+        },
+        {
+          "id": "gpt-5.4",
+          "note": "large group 1M tokens/day free; use when mini is not enough"
+        }
+      ],
+      "name": "OpenAI data-shared project (free daily tokens)",
+      "omit_temperature": true,
+      "priority": 0,
+      "signup_url": "https://platform.openai.com/settings/organization/data-controls/sharing",
+      "source_url": "https://help.openai.com/en/articles/10306912",
+      "verified": "2026-12-25"
+    },
+    {
+      "api_key_env": "GROQ_API_KEY",
+      "base_url": "https://api.groq.com/openai/v1",
+      "data_note": "Inference data not retained by default; no training use stated.",
+      "enabled": true,
+      "id": "groq",
+      "limits": "Free: ~30 RPM / 1,000 RPD / 8K TPM (model-dependent). No card required.",
+      "models": [
+        {
+          "id": "openai/gpt-oss-120b",
+          "note": "main"
+        },
+        {
+          "id": "qwen/qwen3.8-27b",
+          "note": "alt"
+        },
+        {
+          "id": "openai/gpt-oss-20b",
+          "note": "fast/light"
+        }
+      ],
+      "name": "Groq",
+      "priority": 2,
+      "signup_url": "https://console.groq.com/keys",
+      "source_url": "https://console.groq.com/docs/rate-limits",
+      "verified": "2026-12-12"
+    },
+    {
+      "api_key_env": "CLOUDFLARE_API_TOKEN",
+      "base_url": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/v1",
+      "data_note": "Officially states inputs are not used for model training.",
+      "enabled": true,
+      "id": "cloudflare",
+      "limits": "Workers Free: 10,000 neurons/day (resets 00:00 UTC). Token template 'Workers AI (Read and Edit)'; account ID from dashboard Workers & Pages sidebar. Some models (Kimi K2.6/K2.7-code, GLM-5.x, DeepSeek V4.x) require payment method - not used here.",
+      "models": [
+        {
+          "id": "@cf/openai/gpt-oss-120b",
+          "note": "main; not in payment-method-required list"
+        },
+        {
+          "id": "@cf/qwen/qwen3.8-27b",
+          "note": "alt"
+        },
+        {
+          "id": "@cf/zai-org/glm-4.7-flash",
+          "note": "cheap in neurons"
+        },
+        {
+          "id": "@cf/openai/gpt-oss-20b",
+          "note": "light"
+        }
+      ],
+      "name": "Cloudflare Workers AI",
+      "priority": 3,
+      "signup_url": "https://dash.cloudflare.com/profile/api-tokens",
+      "source_url": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+      "verified": "2026-12-12"
+    },
+    {
+      "api_key_env": "GEMINI_API_KEY",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "data_note": "WARNING: unpaid/free-tier inputs and outputs may be used to improve Google products and be human-reviewed. Do not send sensitive content here.",
+      "enabled": true,
+      "id": "google",
+      "limits": "Free tier exists, no card. Per-model RPM/RPD only shown inside AI Studio (not published).",
+      "models": [
+        {
+          "id": "gemini-3.8-flash",
+          "note": "main"
+        },
+        {
+          "id": "gemini-3.1-flash-lite",
+          "note": "light"
+        }
+      ],
+      "name": "Google AI Studio (Gemini API)",
+      "priority": 4,
+      "signup_url": "https://aistudio.google.com/apikey",
+      "source_url": "https://aistudio.google.com/docs/terms",
+      "verified": "2026-12-12"
+    },
+    {
+      "api_key_env": "OPENROUTER_API_KEY",
+      "base_url": "https://openrouter.ai/api/v1",
+      "data_note": "OpenRouter itself does not train/sell data, but the underlying inference provider policy varies by model; some may train. ZDR routing available in account settings.",
+      "enabled": true,
+      "id": "openrouter",
+      "limits": "Free :free models: 20 RPM / 50 RPD (1,000 RPD after $10+ lifetime purchases). No card required.",
+      "models": [
+        {
+          "id": "google/gemma-4-31b-it:free",
+          "note": "262K ctx"
+        },
+        {
+          "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "note": "1M ctx"
+        },
+        {
+          "id": "google/gemma-4-26b-a4b-it:free",
+          "note": "262K ctx"
+        }
+      ],
+      "name": "OpenRouter (free models)",
+      "priority": 5,
+      "signup_url": "https://openrouter.ai/settings/keys",
+      "source_url": "https://openrouter.ai/docs/api_reference/limits",
+      "verified": "2026-12-12"
+    },
+    {
+      "api_key_env": "ZAI_API_KEY",
+      "base_url": "https://api.z.ai/api/paas/v4",
+      "data_note": "Unverified.",
+      "enabled": false,
+      "id": "zai",
+      "limits": "GLM-4.7-Flash / GLM-4.5-Flash priced Free on official pricing page. Card-free key issuance and rate limits not confirmed on official pages (login required).",
+      "models": [
+        {
+          "id": "GLM-4.7-Flash"
+        },
+        {
+          "id": "GLM-4.5-Flash"
+        }
+      ],
+      "name": "Z.AI (GLM Flash)",
+      "priority": 6,
+      "signup_url": "https://z.ai/manage-apikey/apikey-list",
+      "source_url": "https://docs.z.ai/guides/overview/pricing",
+      "verified": "2026-12-12"
+    },
+    {
+      "api_key_env": "NVIDIA_API_KEY",
+      "base_url": "https://integrate.api.nvidia.com/v1",
+      "data_note": "Training-use clause not confirmed.",
+      "enabled": false,
+      "id": "nvidia",
+      "limits": "Officially an API Trial (time/credit limited, not for production), phone verification. Repo's 'permanent free' label contradicts official terms.",
+      "models": [],
+      "name": "NVIDIA NIM (API Trial)",
+      "priority": 7,
+      "signup_url": "https://build.nvidia.com/",
+      "source_url": "https://build.nvidia.com/explore/discover",
+      "verified": "2026-12-12"
+    }
+  ]
+}
